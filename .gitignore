@@ -1,0 +1,57 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.idx
+*.ind
+*.lof
+*.lot
+*.out
+*.toc
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.fls
+*.log
+*.fdb_latexmk
+*.snm
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.nav
+
+# Build directories
+build/
+build.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# PDFs (optional - uncomment if you don't want to track PDFs)
+# *.pdf
+
+# Python (if you have scripts)
+__pycache__/
+*.pyc
+*.pyo
+
+Raw
+*.pdf
+*.jpeg
+*.jpg
+*.png
+
+.sisyphus
