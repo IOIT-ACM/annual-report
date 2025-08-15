@@ -1,0 +1,135 @@
+\newif\ifstandalone
+\ifdefined\annualreportmode
+    \standalonefalse
+\else
+    \standalonetrue
+\fi
+
+\newif\ifincludesignature
+\includesignaturetrue
+
+\newcommand{\excludesignature}{\includesignaturefalse}
+
+\newcommand{\reporttopic}{[Event Title]}
+\newcommand{\reportdate}{}
+\newcommand{\reportvenue}{}
+\newcommand{\reportorganizer}{}
+\newcommand{\eventhead}{}
+\newcommand{\reportauthor}{}
+\newcommand{\submissiondate}{}
+\newcommand{\reportcollaboration}{}
+\newcommand{\reportparticipants}{}
+
+\newcommand{\setreport}[2]{\renewcommand{#1}{#2}}
+
+\newcommand{\metarow}[2]{%
+\ifdefempty{#2}{}{%
+\textbf{#1} & #2 \\
+}%
+}
+
+\newcounter{annualtempsection}
+\newcounter{eventcount}
+
+\newcommand{\includeevent}[1]{%
+    \clearpage
+    \stepcounter{eventcount}%
+    \label{event:#1}
+    \setreport{\reporttopic}{}%
+    \setreport{\reportdate}{}%
+    \setreport{\reportvenue}{}%
+    \setreport{\reportorganizer}{}%
+    \setreport{\eventhead}{}%
+    \setreport{\reportauthor}{}%
+    \setreport{\submissiondate}{}%
+    \setreport{\reportcollaboration}{}%
+    \setreport{\reportparticipants}{}% <--- ADDED RESET
+    \setcounter{annualtempsection}{\value{section}}
+    \setcounter{section}{0}
+    \renewcommand{\thesection}{\arabic{section}}
+    \renewcommand{\theHsection}{event.\theeventcount.\arabic{section}}
+    \input{#1}
+    \setcounter{section}{\value{annualtempsection}}
+}
+
+\newcommand{\makecustomtitle}{%
+\ifstandalone
+    \begin{titlepage}
+\else
+    \clearpage
+    \thispagestyle{noheader}
+    \begin{minipage}[t][\textheight][t]{\textwidth}
+\fi
+    \centering
+    \noindent
+    \makebox[0.32\textwidth][l]{\includegraphics[height=2.4cm]{acm-logo.png}}%
+    \makebox[0.36\textwidth][c]{\includegraphics[height=2.3cm]{college-logo.png}}%
+    \makebox[0.32\textwidth][r]{}
+    \vspace{2.5cm}
+
+    {\Large \textbf{AISSMS IOIT ACM Student Chapter Event Report}}\\[0.5cm]
+    {\Huge \bfseries \reporttopic}\\
+    \vfill
+
+    \begin{flushleft}
+    \large
+    \begin{tabular}{@{}l@{\quad}l}
+    \metarow{EVENT DATE:}{\reportdate}
+    \metarow{VENUE:}{\reportvenue}
+    \metarow{ORGANIZED BY:}{\reportorganizer}
+    \metarow{IN COLLABORATION WITH:}{\reportcollaboration}
+    \metarow{PARTICIPANTS:}{\reportparticipants} % <--- ADDED ROW
+    \metarow{Event Head:}{\eventhead}
+    \end{tabular}
+    \end{flushleft}
+    \vfill
+\ifstandalone
+    \end{titlepage}
+\else
+    \end{minipage}
+    \clearpage
+\fi
+}
+
+\newcommand{\makeconditionalfrontmatter}{%
+\ifstandalone
+    \pagenumbering{arabic}
+    \tableofcontents
+    \listoffigures
+    \listoftables
+    \clearpage
+\fi
+}
+
+\newcommand{\makesubmissionblock}{%
+\ifstandalone
+\vfill
+\begin{flushleft}
+    \large
+    \textbf{REPORT SUBMITTED BY:} \\
+    \vspace{0.5cm}
+    \reportauthor \\
+    AISSMS IOIT ACM Student Chapter \\
+    \ifincludesignature
+        \vspace{2cm}
+        \rule{8cm}{0.4pt} \\
+        (Signature) \\
+    \else
+        \vspace{1cm}
+    \fi
+    \vspace{1cm}
+    \textbf{Date:} \submissiondate
+\end{flushleft}
+\fi
+}
+
+\newcommand{\includepdfreport}[2]{%
+    \clearpage
+    \stepcounter{eventcount}%
+    \includepdf[
+        pages=-,
+        width=\paperwidth,
+        height=\paperheight,
+        pagecommand={\thispagestyle{plain}\label{#1}}
+    ]{#2}%
+}
