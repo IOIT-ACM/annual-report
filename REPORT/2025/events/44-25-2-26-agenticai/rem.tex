@@ -1,0 +1,183 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=2cm, right=2cm, top=3.5cm, bottom=2.5cm, headheight=75pt]{geometry}
+
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb}
+\usepackage{url}
+\usepackage{longtable}
+\usepackage{subcaption}
+\usepackage{tabularx}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Travel Reimbursement},
+    pdfauthor={Aditya Godse},
+    pdfsubject={Travel Reimbursement Claim}
+}
+
+\setreport{\\reporttopic}{Travel Reimbursement ACM ESP}
+\setreport{\\reportdate}{25/02/2026}
+\setreport{\\reportvenue}{AISSMS Institute of Information Technology}
+\setreport{\\reportorganizer}{AISSMS IOIT ACM Student Chapter}
+\setreport{\eventhead}{--}
+\setreport{\\reportcollaboration}{}
+\setreport{\\reportauthor}{Aditya Godse}
+\setreport{\submissiondate}{25/02/2026}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{0.3cm}{\includegraphics[height=1.5cm]{acm-logo.png}}}
+\fancyhead[C]{\raisebox{0.2cm}{\includegraphics[height=2cm]{college-logo.png}}}
+\renewcommand{\headrulewidth}{0.4pt}
+% \fancyfoot[C]{\thepage}
+\renewcommand{\footrulewidth}{0pt}
+
+\renewcommand{\makecustomtitle}{
+\begin{titlepage}
+\centering
+\thispagestyle{empty}
+
+\noindent
+\makebox[0.32\textwidth][l]{%
+    \includegraphics[height=2.4cm]{acm-logo.png}
+}%
+\makebox[0.36\textwidth][c]{%
+    \includegraphics[height=2.3cm]{college-logo.png}
+}%
+\makebox[0.32\textwidth][r]{%
+}
+\vspace{2.5cm}
+
+{\Large \textbf{AISSMS IOIT ACM Student Chapter Report}}\\[0.5cm]
+{\Huge \bfseries \reporttopic}\\
+\vfill
+
+\begin{flushleft}
+\large
+\begin{tabular}{@{}l@{\quad}l}  
+\end{tabular}
+\end{flushleft}
+\end{titlepage}
+}
+
+\begin{document}
+
+\makecustomtitle
+
+% \pagenumbering{roman}
+% \tableofcontents
+% \listoffigures
+% \listoftables
+\newpage
+
+% \pagenumbering{arabic}
+
+\section{Abstract}
+
+This document presents the reimbursement claim for official travel undertaken on
+25 February 2026 using app-based taxi services. The travel was carried out for
+official institutional work. The expenses include onward and return journeys,
+both already paid, and reimbursement is requested against the attached invoices.
+
+\section{Travel Details}
+
+\begin{tabular}{ll}
+Name: & AISSMS IOIT ACM Student Chapter \\
+Date of Travel: & 25 February 2026 \\
+Purpose: & Official Travel \\
+Mode of Transport: & Ride-Hailing Service \\
+\end{tabular}
+
+\section{Account details for Reimbursement}
+
+\begin{itemize}
+    \item Account Name: Sakshi Mane
+    \item Account Number: 5908001500000602
+    \item Bank Name: Punjab National Bank
+    \item Branch: Wakad
+    \item IFSC Code: PUNB0590800
+\end{itemize}
+
+\section{Expense Summary}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|p{2.5cm}|X|p{3cm}|p{2.5cm}|}
+\hline
+\textbf{Date} & \textbf{Route / Description} & \textbf{Mode} & \textbf{Amount} \\
+\hline
+25 Feb 2026 & Magarpatta → AISSMS IOIT & Uber & 158.00 \\
+\hline
+25 Feb 2026 & AISSMS IOIT → Nyati Tech Park & Ola & 328.00 \\
+\hline
+\multicolumn{3}{|r|}{\textbf{Total Reimbursement Claimed}} & \textbf{486.00} \\
+\hline
+\end{tabularx}
+\end{center}
+
+\section{Declaration}
+
+I hereby declare that the above expenses were incurred for official purposes and
+the attached invoices are valid. Reimbursement is requested for the total amount
+mentioned above.
+
+\newpage
+\section{Travel Invoices and Transaction Proofs}
+
+\begin{figure}[h]
+\centering
+
+\begin{subfigure}{0.51\textwidth}
+    \centering
+    \fbox{\includegraphics[width=\linewidth]{2025/events/44-25-2-26-agenticai/rem/4.jpeg}}
+    \caption{Uber Ride Invoice}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.45\textwidth}
+    \centering
+    \fbox{\includegraphics[width=\linewidth]{2025/events/44-25-2-26-agenticai/rem/upi1.jpeg}}
+    \caption{Uber Transaction Payment}
+\end{subfigure}
+
+\caption{Uber Ride – Invoice and Payment Proof}
+\captionsetup{font=small}
+\caption*{\textit{Route: Magarpatta → AISSMS IOIT}}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \fbox{\includegraphics[width=\linewidth]{2025/events/44-25-2-26-agenticai/rem/1.jpeg}}
+    \caption{Ola Ride Invoice}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \fbox{\includegraphics[width=\linewidth]{2025/events/44-25-2-26-agenticai/rem/upi2.jpeg}}
+    \caption{Ola Transaction Payment}
+\end{subfigure}
+
+\caption{Ola Ride – Invoice and Payment Proof}
+\captionsetup{font=small}
+\caption*{\textit{Route: AISSMS IOIT → Nyati Tech Park, Sahaj Software}}
+\end{figure}
+
+\clearpage
+
+\end{document}
