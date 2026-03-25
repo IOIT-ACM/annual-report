@@ -1,0 +1,153 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=2cm, right=2cm, top=3.5cm, bottom=2.5cm, headheight=75pt]{geometry}
+
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}   
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb}
+\usepackage{url}
+\usepackage{longtable}
+\usepackage{tabularx}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Travel Reimbursement},
+    pdfauthor={Aditya Godse},
+    pdfsubject={Travel Reimbursement Claim}
+}
+
+\setreport{\\reporttopic}{Travel Reimbursement ACM ESP}
+\setreport{\\reportdate}{18/03/2026}
+\setreport{\\reportvenue}{AISSMS Institute of Information Technology}
+\setreport{\\reportorganizer}{AISSMS IOIT ACM Student Chapter}
+\setreport{\eventhead}{--}
+\setreport{\\reportcollaboration}{}
+\setreport{\\reportauthor}{Aditya Godse}
+\setreport{\submissiondate}{18/03/2026}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{0.3cm}{\includegraphics[height=1.5cm]{acm-logo.png}}}
+\fancyhead[C]{\raisebox{0.2cm}{\includegraphics[height=2cm]{college-logo.png}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\renewcommand{\makecustomtitle}{
+\begin{titlepage}
+\centering
+\thispagestyle{empty}
+
+\noindent
+\makebox[0.32\textwidth][l]{%
+    \includegraphics[height=2.4cm]{acm-logo.png}
+}%
+\makebox[0.36\textwidth][c]{%
+    \includegraphics[height=2.3cm]{college-logo.png}
+}%
+\makebox[0.32\textwidth][r]{%
+}
+\vspace{2.5cm}
+
+{\Large \textbf{AISSMS IOIT ACM Student Chapter Report}}\\[0.5cm]
+{\Huge \bfseries \reporttopic}\\
+\vfill
+
+\begin{flushleft}
+\large
+\begin{tabular}{@{}l@{\quad}l}  
+\end{tabular}
+\end{flushleft}
+\end{titlepage}
+}
+
+\begin{document}
+
+\makecustomtitle
+
+\newpage
+
+\section{Abstract}
+
+This document presents the reimbursement claim for official travel undertaken on
+18 March 2026 using app-based taxi services. The travel was carried out for
+official institutional work. The expenses include the journey,
+already paid, and reimbursement is requested against the attached invoices.
+
+\section{Travel Details}
+
+\begin{tabular}{ll}
+Name: & AISSMS IOIT ACM Student Chapter \\
+Date of Travel: & 18 March 2026 \\
+Purpose: & Official Travel \\
+Mode of Transport: & Ride-Hailing Service \\
+\end{tabular}
+
+\section{Account details for Reimbursement}
+
+\begin{itemize}
+    \item Account Name: Sakshi Mane
+    \item Account Number: 5908001500000602
+    \item Bank Name: Punjab National Bank
+    \item Branch: Wakad
+    \item IFSC Code: PUNB0590800
+\end{itemize}
+
+\section{Expense Summary}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|p{2.5cm}|X|p{3cm}|p{2.5cm}|}
+\hline
+\textbf{Date} & \textbf{Route / Description} & \textbf{Mode} & \textbf{Amount} \\
+\hline
+18 Mar 2026 & AISSMS IOIT $\rightarrow$ Pune International Airport & Ola & 171.00 \\
+\hline
+\multicolumn{3}{|r|}{\textbf{Total Reimbursement Claimed}} & \textbf{171.00} \\
+\hline
+\end{tabularx}
+\end{center}
+
+\section{Declaration}
+
+I hereby declare that the above expenses were incurred for official purposes and
+the attached invoices are valid. Reimbursement is requested for the total amount
+mentioned above.
+
+\newpage
+\section{Travel Invoices and Transaction Proofs}
+
+\begin{figure}[h]
+\centering
+
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \fbox{\includegraphics[width=\linewidth]{2025/events/54-18-3-26-reimb/ola.jpeg}}
+    \caption{Ola Ride Invoice}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \fbox{\includegraphics[width=\linewidth]{2025/events/54-18-3-26-reimb/upi.jpeg}}
+    \caption{Ola Transaction Payment}
+\end{subfigure}
+
+\caption{Ola Ride – Invoice and Payment Proof}
+\captionsetup{font=small}
+\caption*{\textit{Route: AISSMS IOIT $\rightarrow$ Pune International Airport}}
+\end{figure}
+
+\clearpage
+
+\end{document}
