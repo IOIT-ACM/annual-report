@@ -151,28 +151,6 @@ def generate_members_tex(csv_path: str, out_tex_path: str):
         )
 
     tex_content = r"""
-\section*{ACM Student Chapter Members}
-\addcontentsline{toc}{section}{ACM Student Chapter Members}
-
-\subsection*{Membership Overview}
-\bigskip
-
-The AISSMS IOIT ACM Student Chapter proudly comprises \textbf{690 active ACM student members} across various undergraduate programs. Our membership spans multiple departments, fostering interdisciplinary collaboration and a vibrant technical community.
-
-\bigskip
-
-\subsection*{ACM Student Members Directory}
-\bigskip
-
-\scriptsize
-\noindent
-\textbf{Note:} The complete membership directory with Membership IDs, names, email addresses, and departmental affiliations is maintained in the official chapter records. The following section provides an organized reference.
-
-\bigskip
-\normalsize
-
-\newpage
-
 \section*{Membership Directory}
 \addcontentsline{toc}{section}{Membership Directory}
 
