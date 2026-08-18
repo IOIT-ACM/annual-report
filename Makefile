@@ -5,7 +5,19 @@ VENV    := .venv
 PYTHON  := $(VENV)/bin/python
 PIP     := $(VENV)/bin/pip
 
-.PHONY: all build clean setup
+IQAC_TEX    := REPORT/2025/iqac-acm-annual-report.tex
+IQAC_OUTPUT := IQAC ACM Annual Report 2025-26.pdf
+
+.PHONY: all build clean setup iqac
+
+# ── IQAC Report build ─────────────────────────────────────
+iqac: $(IQAC_TEX)
+	@mkdir -p $(BUILD_DIR)
+	@echo "Building IQAC Report PDF..."
+	@cd REPORT && pdflatex -interaction=nonstopmode -output-directory=build 2025/iqac-acm-annual-report.tex
+	@cd REPORT && pdflatex -interaction=nonstopmode -output-directory=build 2025/iqac-acm-annual-report.tex
+	@cp REPORT/build/iqac-acm-annual-report.pdf "$(IQAC_OUTPUT)"
+	@echo "✓ IQAC PDF built: $(IQAC_OUTPUT)"
 
 all: $(OUTPUT)
 build: $(OUTPUT)

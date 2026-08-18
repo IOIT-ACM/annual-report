@@ -1,0 +1,306 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=1.8cm, right=1.8cm, top=2cm, bottom=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\DeclareUnicodeCharacter{20B9}{Rs.~}
+
+% --- Fallback for missing graphics ---
+\makeatletter
+\let\oldincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+    \IfFileExists{#2}{\oldincludegraphics[#1]{#2}}{%
+        \fbox{\begin{minipage}[c][0.22\textheight][c]{0.85\textwidth}
+            \centering \textbf{[Image: #2]}
+        \end{minipage}}%
+    }%
+}
+\makeatother
+
+% --- Table Column Specifications ---
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% --- Page Style Setup ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\thepage}
+
+% --- College & IQAC Header Command ---
+\newcommand{\makeiqacheader}{
+    \begin{center}
+        \includegraphics[height=2.2cm]{college-logo.png}\\[0.15cm]
+        {\Large \textbf{Internal Quality Assurance Cell (IQAC)}}\\[0.2cm]
+        {\large \textbf{Annual Report of Professional Body - ACM Student Chapter}}\\[0.1cm]
+        {\large \textbf{Academic Year: 2025-26}}
+    \end{center}
+    \vspace{0.2cm}
+}
+
+\begin{document}
+
+\setlength{\tabcolsep}{3pt}
+
+%===============================================================================
+%   PAGE 1: IQAC ANNUAL REPORT SUMMARY
+%===============================================================================
+\makeiqacheader
+
+\renewcommand{\arraystretch}{1.3}
+
+% --- Coordinator Details Table ---
+\noindent
+\begin{tabular}{|L{4.2cm}|L{\dimexpr\textwidth-4.2cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Name of Student Coordinator} & \textbf{Aditya Godse} (Chairperson) \\
+\hline
+\textbf{Name of Teacher Coordinator} & \textbf{Dr. Meenakshi A. Thalor} (Faculty Sponsor) \\
+\hline
+\end{tabular}
+
+\vspace{0.4cm}
+
+% --- Section I: Summary of Activities / Meetings ---
+\noindent
+\textbf{I. \quad Summary of activities/meetings (if applicable):}
+
+\vspace{0.2cm}
+
+\noindent
+\begin{tabular}{|C{0.8cm}|L{3.1cm}|C{2cm}|C{2.2cm}|L{\dimexpr\textwidth-8cm-6\tabcolsep-6\arrayrulewidth\relax}|}
+\hline
+\textbf{Sr. No.} & \textbf{Total no. of} & \textbf{Planned} & \textbf{Conducted} & \textbf{Reason for non-conduction of planned activities/meetings (if applicable)} \\
+\hline
+1. & Activities / Events & 56 & 56 & N.A. \\
+\hline
+2. & Meetings & 19 & 19 & N.A. \\
+\hline
+\end{tabular}
+
+\vspace{0.4cm}
+
+% --- Section II: Plan of Action & Outcomes ---
+\noindent
+\textbf{II. \quad Plan of action of the body towards quality enhancement and corresponding achievements/outcomes at the end of academic year.}
+
+\vspace{0.2cm}
+
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+
+\begin{longtable}{|C{0.8cm}|L{\dimexpr0.5\textwidth-0.4cm-2\tabcolsep-2\arrayrulewidth\relax}|L{\dimexpr0.5\textwidth-0.4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Sr. No.} & \textbf{Plan of Action} & \textbf{Achievements/Outcomes} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Sr. No.} & \textbf{Plan of Action} & \textbf{Achievements/Outcomes} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+1. &
+Organization of National-Level Technical Hackathon, CTF and Technical Symposium (TENET 2025) &
+Successfully conducted the chapter's first national-level 12-hour TENET Hackathon and CTF, with 1,200+ registrations, 36 finalist teams, and competitions spanning AI, Web3, hardware prototyping and cybersecurity. \\
+\hline
+
+2. &
+Conducting Hands-on Workshops and Peer-Learning Initiatives in Emerging Technologies &
+Conducted 56+ events and initiatives with 5,000+ participants, providing practical exposure to AI/ML, Web3, MLOps, cybersecurity, design, robotics and other emerging technologies. \\
+\hline
+
+3. &
+Establishment of a Continuous Competitive Learning Ecosystem through the BIT BY Series &
+Expanded the BIT BY Series across competitive programming, DBMS, technical syntax, UI/UX design and machine learning, enabling students to strengthen problem-solving, technical and applied computing skills through recurring competitions. \\
+\hline
+
+4. &
+Promotion of Industry-Academia Interaction through Eminent Speaker Programs and Professional Networking &
+Organized 2 Eminent Speaker Programs and facilitated interactions with industry professionals, alumni and technical specialists from organizations including Barclays, Rapid7 and Quick Heal, providing students with industry exposure and career-oriented mentorship. \\
+\hline
+
+5. &
+Development of Digital Infrastructure for Efficient Chapter Administration and Student Engagement &
+Designed and deployed ChapterOS, an integrated internal operations platform for recruitment, event management, attendance, documentation and coordination, along with a unified interactive calendar and URL management infrastructure to improve operational efficiency and transparency. \\
+\hline
+
+6. &
+Promotion of Open-Source Development and Industry-Standard Software Engineering Practices &
+Established a strong open-source development ecosystem comprising 22 repositories and 600+ commits, including competition portals and developer tools, with multiple platforms achieving 100/100 Lighthouse performance scores. \\
+\hline
+
+7. &
+Encouragement of Technical Communication, Documentation and Collaborative Problem Solving &
+Enhanced students' ability to communicate technical concepts through technical presentations, hackathon pitches, panel discussions, design critiques, code reviews, collaborative development and structured technical documentation. \\
+\hline
+
+8. &
+Implementation of Pro-Bono Technology Initiatives for Community and Social Impact &
+Designed and deployed 4 production-grade software platforms free of cost for NGOs across Maharashtra, applying students' software engineering skills to address real-world community requirements. \\
+\hline
+
+9. &
+Promotion of Holistic Development through Model United Nations and Youth Parliament &
+Organized both IOIT MUN and Youth Parliament during the tenure, strengthening students' critical thinking, negotiation, parliamentary procedure, structured debate, public relations and organizational management skills. \\
+\hline
+
+10. &
+Strengthening Institutional and Interdisciplinary Collaboration through Student-Led Initiatives &
+Collaborated with IOIT TENET, MUN, Youth Parliament and other student-led initiatives to broaden student participation beyond technical domains and promote multidisciplinary learning, leadership, coordination and event-management capabilities. \\
+\hline
+
+11. &
+Recognition of Quality and Sustained Chapter Performance through External Professional Bodies &
+Achieved national-level recognition through the ACM India Outstanding Chapter Award and secured ACM Activity-Based Funding (ABF), demonstrating sustained quality, effective execution and impact of chapter initiatives. \\
+\hline
+
+12. &
+Expansion of the Professional Computing Community and Student Participation &
+Strengthened the chapter's student community to 796 active ACM student members, fostering interdisciplinary collaboration, peer learning, professional networking and continuous engagement in computing-related activities. \\
+\hline
+
+\end{longtable}
+
+\normalsize
+
+\vfill
+
+% --- Signatures Section ---
+\noindent
+\begin{tabularx}{\textwidth}{X X X}
+    \textbf{Sign. of Student Coordinator} & \textbf{Sign. of Teacher Coordinator} & \textbf{Sign. of Principal} \\
+\end{tabularx}
+
+\vspace{1cm}
+
+%===============================================================================
+%   PAGE 2: PHOTOGRAPHS SECTION
+%===============================================================================
+\newpage
+\makeiqacheader
+
+\begin{center}
+    {\Large \textbf{Photographs}}
+\end{center}
+
+\vspace{0.3cm}
+
+\begin{center}
+    % Photo 1
+    \includegraphics[width=0.75\textwidth,height=6.2cm,keepaspectratio]{2025/events/14-11-10-25-tenethackathon/photo.jpg}\\[0.15cm]
+    \textit{\textbf{TENET Hackathon 2025 – National Level 12-Hour Coding Hackathon}}
+
+    \vspace{0.8cm}
+
+    % Photo 2
+    \includegraphics[width=0.75\textwidth,height=6.2cm,keepaspectratio]{2025/events/49-14-3-26-youthparliament/photo.jpg}\\[0.15cm]
+    \textit{\textbf{IOIT Youth Parliament 2026 – Deliberation and Parliamentary Debate}}
+\end{center}
+
+\vfill
+\noindent
+\begin{tabularx}{\textwidth}{X X X}
+    \textbf{Sign. of Student Coordinator} & \textbf{Sign. of Teacher Coordinator} & \textbf{Sign. of Principal} \\
+\end{tabularx}
+\vspace{0.5cm}
+
+%===============================================================================
+%   PAGE 3: OFFICE BEARERS DIRECTORY (LETTERHEAD FORMAT)
+%===============================================================================
+\newpage
+\begin{center}
+    {\Large \textbf{AISSMS IOIT ACM Student Chapter (2025--26)}}\\[0.2cm]
+    {\large \textbf{List of Office Bearers \& Executive Committee Members}}
+\end{center}
+
+\vspace{0.4cm}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+
+\begin{longtable}{|C{0.8cm}|C{2.4cm}|L{4.6cm}|L{4.2cm}|C{1.6cm}|C{1.2cm}|}
+\hline
+\textbf{Sr.} & \textbf{Enrollment No.} & \textbf{Name of Student} & \textbf{Position / Role} & \textbf{Dept.} & \textbf{Class} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Sr.} & \textbf{Enrollment No.} & \textbf{Name of Student} & \textbf{Position / Role} & \textbf{Dept.} & \textbf{Class} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\hline
+\endlastfoot
+
+1 & AI-22119 & Aditya Godse & Chairperson & AI\&DS & BTech \\ \hline
+2 & AI-23111 & Vipul Swapnil Barmukh & Vice Chairperson & AI\&DS & T.Y. \\ \hline
+3 & IT-23025 & Tanisha Prashant Londhe & Secretary & IT & T.Y. \\ \hline
+4 & AI-24014 & Krushi Milankumar Soni & Joint Secretary & AI\&DS & S.Y. \\ \hline
+5 & AI-22008 & Sakshi Santosh Mane & Treasurer & AI\&DS & BTech \\ \hline
+6 & XI-23051 & Sudarshan Pednekar Atharv & Technical Secretary & CS & T.Y. \\ \hline
+7 & IT-24128 & Maurya A Anushka & Documentation Secretary & IT & S.Y. \\ \hline
+8 & IT-24150 & Shreeja Rahul Mahale & Media Secretary & IT & S.Y. \\ \hline
+9 & IT-24137 & Jeevika Niraj Agrawal & Event Management Head & IT & S.Y. \\ \hline
+10 & IT-23056 & Devika Yogiraj Mule & Administrator & IT & T.Y. \\ \hline
+11 & IT-23042 & Swaroop Dattatraya Patil & Webmaster & IT & T.Y. \\ \hline
+12 & AI-24117 & Anurag Sachin Chavan & Technical Team Member & AI\&DS & S.Y. \\ \hline
+13 & IT-24100 & Bhumi Ganesh Shinde & Technical Team Member & IT & S.Y. \\ \hline
+14 & IT-24052 & Kshitij Sharad Kumavat & Technical Team Member & IT & S.Y. \\ \hline
+15 & IT-24001 & Rushikesh Saheb Mundaware & Technical Team Member & IT & S.Y. \\ \hline
+16 & AI-24045 & Satyam Milind Kulkarni & Technical Team Member & AI\&DS & S.Y. \\ \hline
+17 & IT-24082 & Shravani Ashutosh Tanksale & Technical Team Member & IT & S.Y. \\ \hline
+18 & IT-24063 & Vidyankshini Appasha Vibhute & Technical Team Member & IT & S.Y. \\ \hline
+19 & IT-24075 & Jagdish Somkuwar Osin & Web Team Member & IT & S.Y. \\ \hline
+20 & IT-24115 & Sarvesh Pradeep Kolte & Web Team Member & IT & S.Y. \\ \hline
+21 & IT-24011 & Prathamesh Pankaj Lokhande & Media Team Member & IT & S.Y. \\ \hline
+22 & IT-23046 & Sarita Kashinath Solaskar & Media Team Member & IT & T.Y. \\ \hline
+23 & IT-24087 & Soham Dipak Kshirsagar & Media Team Member & IT & S.Y. \\ \hline
+24 & 12251CO181 & Atharv Sushil Gadekar & Media Team Member & CS & F.Y. \\ \hline
+25 & 12251AD172 & Harsh Hindurao Hinukale & Media Team Member & AI\&DS & F.Y. \\ \hline
+26 & 12251AD209 & Parth Vijay Charankar & Media Team Member & AI\&DS & F.Y. \\ \hline
+27 & AI-24071 & Siya Sunil Kale & Documentation Team Member & AI\&DS & S.Y. \\ \hline
+28 & IT-24067 & Vikram Mule Srushti & Documentation Team Member & IT & S.Y. \\ \hline
+29 & CI-23078 & Mahi Mangesh Kulkarni & Event Management Member & CS & T.Y. \\ \hline
+30 & EI-23021 & Nilay Sandeep Bhandari & Event Management Member & IT & T.Y. \\ \hline
+31 & IT-23071 & Om Deepak Korhale & Event Management Member & IT & T.Y. \\ \hline
+32 & AI-24061 & Prathamesh Nagesh Vayadande & Event Management Member & AI\&DS & S.Y. \\ \hline
+33 & IT-24123 & Siddhesh Kishor Waghmare & Event Management Member & IT & S.Y. \\ \hline
+34 & IT-24146 & Soham Rajendra Yeola & Event Management Member & IT & S.Y. \\ \hline
+35 & XI-24008 & Sujal Indrajeet Gaikwad & Event Management Member & CS & S.Y. \\ \hline
+36 & EI-24008 & Vishakha Nitin Shahakar & Event Management Member & IT & S.Y. \\ \hline
+37 & IT-24078 & Vishvraj Bharat Pathade & Event Management Member & IT & S.Y. \\ \hline
+38 & 12251IT103 & Aryan Suhas Fulari & Event Management Member & IT & F.Y. \\ \hline
+39 & 12251ET116 & Sahil Ravindra Gomchale & Event Management Member & CS & F.Y. \\ \hline
+40 & 12251IT224 & Srujal Rahul Kalbhor & Event Management Member & IT & F.Y. \\ \hline
+41 & 12251AD022 & Yash Vikas Kanse & Event Management Member & AI\&DS & F.Y. \\ \hline
+
+\end{longtable}
+
+\vfill
+\noindent
+\begin{tabularx}{\textwidth}{X X X}
+    \textbf{Sign. of Student Coordinator} & \textbf{Sign. of Teacher Coordinator} & \textbf{Sign. of Principal} \\
+\end{tabularx}
+\vspace{0.5cm}
+
+\end{document}
