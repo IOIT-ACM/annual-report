@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 match_enrollments.py
 ---------------------
@@ -9,7 +10,7 @@ including Enrollment No, Student Code, and other identifying details.
 HOW TO USE
 ----------
 1. Put this script, your input CSV, and the QS1 xlsx file in the same folder
-   (or edit the paths in the CONFIG section below).
+  (or edit the paths in the CONFIG section below).
 2. Your input CSV must have a column named "Name" (case-insensitive).
 3. Run:  python match_enrollments.py
 4. Output will be written to: matched_enrollments_output.csv
@@ -27,8 +28,8 @@ import pandas as pd
 
 # ----------------------------- CONFIG ---------------------------------- #
 
-INPUT_CSV = ".sisyphus/input.csv"                       # CSV with a "Name" column
-QS1_FILE = ".sisyphus/RAW/Student Profile Report for QS1.xlsx"     # master data file
+INPUT_CSV = ".sisyphus/originalmembers.csv"                      # CSV with a "Name" column
+QS1_FILE = ".sisyphus/RAW/Student Profile Report for QS1.xlsx"   # master data file
 OUTPUT_CSV = ".sisyphus/matched_enrollments_output.csv"
 
 # Fuzzy match acceptance threshold (0-100). Below this -> "Not Found".
@@ -46,19 +47,24 @@ OUTPUT_QS1_COLUMNS = [
     "BRANCH DESCRIPTION",
     "ADMISSION YEAR",
     "SESSION",
+    "STUDENT EMAIL ID",
 ]
 
 # ------------------------------------------------------------------------ #
 
 try:
     from rapidfuzz import fuzz
+
     def similarity(a: str, b: str) -> float:
         return float(fuzz.ratio(a, b))
+
     print("[INIT] Using rapidfuzz engine for fuzzy matching.", flush=True)
 except ImportError:
     from difflib import SequenceMatcher
+
     def similarity(a: str, b: str) -> float:
         return SequenceMatcher(None, a, b).ratio() * 100
+
     print("[INIT] rapidfuzz not installed - using built-in difflib fallback.", flush=True)
 
 
@@ -69,9 +75,15 @@ def normalize_name(name: str) -> str:
     name = str(name)
     name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     name = name.lower()
-    name = re.sub(r"[^a-z\s]", " ", name)   # drop punctuation/digits
+    name = re.sub(r"[^a-z\s]", " ", name)
     name = re.sub(r"\s+", " ", name).strip()
     return name
+
+
+def normalize_email(email: str) -> str:
+    if pd.isna(email):
+        return ""
+    return str(email).strip().lower()
 
 
 def find_column(df: pd.DataFrame, *keywords: str) -> Optional[str]:
@@ -85,17 +97,32 @@ def find_column(df: pd.DataFrame, *keywords: str) -> Optional[str]:
 
 def load_input_names(path: str) -> pd.DataFrame:
     df = pd.read_csv(path)
-    name_col = None
-    for col in df.columns:
-        if str(col).strip().lower() == "name":
-            name_col = col
-            break
-    if name_col is None:
-        sys.exit(f"ERROR: Could not find a 'Name' column in {path}. "
-                  f"Columns found: {list(df.columns)}")
-    df = df.rename(columns={name_col: "Name"})
+
+    required_columns = ["Membership ID", "Name", "Email"]
+    column_map = {}
+
+    for required in required_columns:
+        for col in df.columns:
+            if str(col).strip().lower() == required.lower():
+                column_map[col] = required
+                break
+
+    missing = [col for col in required_columns if col not in column_map.values()]
+    if missing:
+        sys.exit(
+            f"ERROR: Missing required column(s) in {path}: {missing}. "
+            f"Columns found: {list(df.columns)}"
+        )
+
+    df = df.rename(columns=column_map)
+
+    df["Membership ID"] = df["Membership ID"].astype(str).str.strip()
     df["Name"] = df["Name"].astype(str).str.strip()
+    df["Email"] = df["Email"].astype(str).str.strip()
+
     df["__norm_name__"] = df["Name"].apply(normalize_name)
+    df["__norm_email__"] = df["Email"].apply(normalize_email)
+
     return df
 
 
@@ -107,14 +134,20 @@ def load_qs1(path: str) -> Tuple[pd.DataFrame, Dict[str, Optional[str]]]:
         row_vals = [str(val).strip().lower() for val in raw_df.iloc[idx] if pd.notna(val)]
         has_first = any("first" in v for v in row_vals)
         has_last = any("last" in v for v in row_vals)
-        has_ident = any("student" in v or "session" in v or "centre" in v or "branch" in v for v in row_vals)
+        has_ident = any(
+            "student" in v or "session" in v or "centre" in v or "branch" in v
+            for v in row_vals
+        )
         if has_first and has_last and has_ident:
             header_idx = idx
             break
 
     if header_idx is not None:
         df = raw_df.iloc[header_idx + 1:].reset_index(drop=True).copy()
-        df.columns = [str(c).strip() if pd.notna(c) else "" for c in raw_df.iloc[header_idx]]
+        df.columns = [
+            str(c).strip() if pd.notna(c) else ""
+            for c in raw_df.iloc[header_idx]
+        ]
     else:
         df = pd.read_excel(path, dtype=str)
         df.columns = [str(c).strip() for c in df.columns]
@@ -124,8 +157,25 @@ def load_qs1(path: str) -> Tuple[pd.DataFrame, Dict[str, Optional[str]]]:
     last_col = find_column(df, "last", "name")
 
     if not (first_col and last_col):
-        sys.exit(f"ERROR: Could not locate FIRST NAME / LAST NAME columns in {path}. "
-                  f"Columns found: {list(df.columns)}")
+        sys.exit(
+            f"ERROR: Could not locate FIRST NAME / LAST NAME columns in {path}. "
+            f"Columns found: {list(df.columns)}"
+        )
+
+    if "STUDENT EMAIL ID" not in df.columns:
+        email_col = find_column(df, "student", "email", "id") or find_column(
+            df, "email"
+        )
+
+        if not email_col:
+            sys.exit(
+                f"ERROR: Could not locate STUDENT EMAIL ID column in {path}. "
+                f"Columns found: {list(df.columns)}"
+            )
+
+        qs1_email_col = email_col
+    else:
+        qs1_email_col = "STUDENT EMAIL ID"
 
     def safe(row: pd.Series, col: Optional[str]) -> str:
         if col is None:
@@ -135,6 +185,7 @@ def load_qs1(path: str) -> Tuple[pd.DataFrame, Dict[str, Optional[str]]]:
 
     full_first_last = []
     tokens_list = []
+
     for _, row in df.iterrows():
         f, m, l = safe(row, first_col), safe(row, middle_col), safe(row, last_col)
         full_str = " ".join(x for x in [f, m, l] if x)
@@ -146,21 +197,28 @@ def load_qs1(path: str) -> Tuple[pd.DataFrame, Dict[str, Optional[str]]]:
 
     df["__full_name_fml__"] = full_first_last
     df["__tokens__"] = tokens_list
+    df["__norm_email__"] = df[qs1_email_col].apply(normalize_email)
 
     resolved_cols: Dict[str, Optional[str]] = {}
+
     for wanted in OUTPUT_QS1_COLUMNS:
         col: Optional[str] = None
+
         if wanted in df.columns:
             col = wanted
         else:
             keywords = wanted.lower().split()
             col = find_column(df, *keywords)
+
         resolved_cols[wanted] = col
 
     return df, resolved_cols
 
 
-def best_matches_for_name(norm_input_name: str, qs1: pd.DataFrame) -> List[Tuple[float, Any, str, str]]:
+def best_matches_for_name(
+    norm_input_name: str,
+    qs1: pd.DataFrame
+) -> List[Tuple[float, Any, str, str]]:
     """
     Two-pass intelligent matcher:
     1. Check for Exact Token Subset Containment (e.g. 'Om Korhale' in 'KORHALE OM DEEPAK').
@@ -170,15 +228,25 @@ def best_matches_for_name(norm_input_name: str, qs1: pd.DataFrame) -> List[Tuple
         return []
 
     input_tokens = set(norm_input_name.split())
+
     if not input_tokens:
         return []
 
     # ---- PASS 1: Exact Token Subset Pass ----
     exact_candidates = []
+
     for i, row in qs1.iterrows():
         cand_tokens = row["__tokens__"]
+
         if cand_tokens and input_tokens.issubset(cand_tokens):
-            exact_candidates.append((100.0, i, str(row["__full_name_fml__"]), "Exact"))
+            exact_candidates.append(
+                (
+                    100.0,
+                    i,
+                    str(row["__full_name_fml__"]),
+                    "Exact",
+                )
+            )
 
     if exact_candidates:
         return exact_candidates
@@ -189,12 +257,15 @@ def best_matches_for_name(norm_input_name: str, qs1: pd.DataFrame) -> List[Tuple
 
     for i, row in qs1.iterrows():
         cand_tokens = list(row["__tokens__"])
+
         if not cand_tokens:
             continue
 
         token_scores = []
+
         for it in input_token_list:
             best_s = 0.0
+
             for ct in cand_tokens:
                 if it == ct:
                     s = 100.0
@@ -206,42 +277,96 @@ def best_matches_for_name(norm_input_name: str, qs1: pd.DataFrame) -> List[Tuple
 
                 if s > best_s:
                     best_s = s
+
                     if best_s == 100.0:
                         break
+
             token_scores.append(best_s)
 
-        avg_score = sum(token_scores) / len(token_scores) if token_scores else 0.0
+        avg_score = (
+            sum(token_scores) / len(token_scores)
+            if token_scores
+            else 0.0
+        )
 
         if avg_score >= FUZZY_THRESHOLD:
-            scores.append((avg_score, i, str(row["__full_name_fml__"])))
+            scores.append(
+                (
+                    avg_score,
+                    i,
+                    str(row["__full_name_fml__"])
+                )
+            )
 
     if not scores:
         return []
 
     scores.sort(key=lambda x: x[0], reverse=True)
+
     top_score = scores[0][0]
 
     # Collect candidates within AMBIGUITY_MARGIN of the top score
-    candidates = [s for s in scores if top_score - s[0] <= AMBIGUITY_MARGIN]
-    return [(s, i, name, "Fuzzy") for (s, i, name) in candidates]
+    candidates = [
+        s for s in scores
+        if top_score - s[0] <= AMBIGUITY_MARGIN
+    ]
+
+    return [
+        (s, i, name, "Fuzzy")
+        for (s, i, name) in candidates
+    ]
 
 
 def main() -> None:
     if not Path(INPUT_CSV).exists():
         sys.exit(f"ERROR: Input CSV not found: {INPUT_CSV}")
+
     if not Path(QS1_FILE).exists():
         sys.exit(f"ERROR: QS1 file not found: {QS1_FILE}")
 
-    print(f"\n[STEP 1/3] Loading input names from: {INPUT_CSV}", flush=True)
+    print(
+        f"\n[STEP 1/3] Loading input names from: {INPUT_CSV}",
+        flush=True
+    )
+
     input_df = load_input_names(INPUT_CSV)
     total_names = len(input_df)
-    print(f"  -> {total_names} input name(s) loaded.", flush=True)
 
-    print(f"\n[STEP 2/3] Loading master records from: {QS1_FILE}", flush=True)
+    print(
+        f"  -> {total_names} input name(s) loaded.",
+        flush=True
+    )
+
+    print(
+        f"\n[STEP 2/3] Loading master records from: {QS1_FILE}",
+        flush=True
+    )
+
     qs1_df, resolved_cols = load_qs1(QS1_FILE)
-    print(f"  -> {len(qs1_df)} master record(s) loaded.", flush=True)
 
-    print(f"\n[STEP 3/3] Matching input names against master records...", flush=True)
+    print(
+        f"  -> {len(qs1_df)} master record(s) loaded.",
+        flush=True
+    )
+
+    qs1_email_col = resolved_cols.get("STUDENT EMAIL ID")
+
+    if not qs1_email_col:
+        sys.exit(
+            f"ERROR: Could not locate STUDENT EMAIL ID column in {QS1_FILE}. "
+            f"Columns found: {list(qs1_df.columns)}"
+        )
+
+    print(
+        f"  -> QS1 email column: {qs1_email_col}",
+        flush=True
+    )
+
+    print(
+        f"\n[STEP 3/3] Matching input names against master records...",
+        flush=True
+    )
+
     print("=" * 75, flush=True)
 
     output_rows = []
@@ -249,72 +374,240 @@ def main() -> None:
     for i, (_, in_row) in enumerate(input_df.iterrows(), start=1):
         input_name = str(in_row["Name"])
         norm_name = str(in_row["__norm_name__"])
+        input_email = normalize_email(in_row["Email"])
 
         progress_prefix = f"[{i}/{total_names}] Match for '{input_name}'"
 
         matches = best_matches_for_name(norm_name, qs1_df)
 
         if not matches:
-            print(f"{progress_prefix} -> [NOT FOUND]", flush=True)
+            print(
+                f"{progress_prefix} -> [NOT FOUND]",
+                flush=True
+            )
+
             row: Dict[str, Any] = {
-                "Input Name": input_name,
+                "Membership ID": in_row["Membership ID"],
+                "Name": input_name,
+                "Email": in_row["Email"],
                 "Matched Name": "",
                 "Match Type": "Not Found",
                 "Match Score": "",
                 "Source File": QS1_FILE,
             }
+
             for wanted in OUTPUT_QS1_COLUMNS:
                 row[wanted] = ""
+
             output_rows.append(row)
             continue
 
-        is_ambiguous = len(matches) > 1
+        if len(matches) > 1:
+            email_matches = []
 
-        if is_ambiguous:
-            print(
-                f"{progress_prefix} -> [AMBIGUOUS] {len(matches)} candidates found "
-                f"(Top Score: {round(matches[0][0], 1)})",
-                flush=True
-            )
-        else:
-            score, _, matched_name, m_type = matches[0]
-            if m_type == "Exact":
-                print(f"{progress_prefix} -> [EXACT MATCH] '{matched_name}'", flush=True)
+            if input_email:
+                for score, idx, matched_name, match_type in matches:
+                    qs1_email = normalize_email(
+                        qs1_df.loc[idx, qs1_email_col]
+                    )
+
+                    if qs1_email and qs1_email == input_email:
+                        email_matches.append(
+                            (
+                                score,
+                                idx,
+                                matched_name,
+                                match_type
+                            )
+                        )
+
+            if len(email_matches) == 1:
+                matches = email_matches
+
+                print(
+                    f"{progress_prefix} -> [EMAIL MATCH] "
+                    f"'{matches[0][2]}' "
+                    f"(Email: {in_row['Email']})",
+                    flush=True
+                )
+
+            elif len(email_matches) > 1:
+                matches = email_matches[:1]
+
+                print(
+                    f"{progress_prefix} -> [MULTIPLE EMAIL MATCHES] "
+                    f"Using first exact email match: "
+                    f"'{matches[0][2]}'",
+                    flush=True
+                )
+
             else:
                 print(
-                    f"{progress_prefix} -> [FUZZY MATCH] '{matched_name}' "
+                    f"\n{progress_prefix} -> "
+                    f"[DUPLICATE NAME / EMAIL NOT MATCHED]",
+                    flush=True
+                )
+
+                print(
+                    f"Input Email: {in_row['Email']}",
+                    flush=True
+                )
+
+                print(
+                    "Candidates:",
+                    flush=True
+                )
+
+                for candidate_no, (
+                    score,
+                    idx,
+                    matched_name,
+                    match_type
+                ) in enumerate(matches, start=1):
+
+                    qs1_email = qs1_df.loc[idx, qs1_email_col]
+
+                    enrollment = (
+                        qs1_df.loc[
+                            idx,
+                            resolved_cols["ENROLLMENT NO"]
+                        ]
+                        if resolved_cols["ENROLLMENT NO"]
+                        else ""
+                    )
+
+                    student_code = (
+                        qs1_df.loc[
+                            idx,
+                            resolved_cols["STUDENT CODE"]
+                        ]
+                        if resolved_cols["STUDENT CODE"]
+                        else ""
+                    )
+
+                    print(
+                        f"  [{candidate_no}] {matched_name} | "
+                        f"Email: {qs1_email} | "
+                        f"Enrollment: {enrollment} | "
+                        f"Student Code: {student_code} | "
+                        f"Score: {round(score, 1)}",
+                        flush=True
+                    )
+
+                while True:
+                    choice = input(
+                        f"Select the correct student "
+                        f"[1-{len(matches)}]: "
+                    ).strip()
+
+                    if (
+                        choice.isdigit()
+                        and 1 <= int(choice) <= len(matches)
+                    ):
+                        matches = [
+                            matches[int(choice) - 1]
+                        ]
+                        break
+
+                    print(
+                        "Invalid selection. "
+                        "Please enter a valid candidate number.",
+                        flush=True
+                    )
+
+        else:
+            score, _, matched_name, m_type = matches[0]
+
+            if m_type == "Exact":
+                print(
+                    f"{progress_prefix} -> [EXACT MATCH] "
+                    f"'{matched_name}'",
+                    flush=True
+                )
+            else:
+                print(
+                    f"{progress_prefix} -> [FUZZY MATCH] "
+                    f"'{matched_name}' "
                     f"(Score: {round(score, 1)})",
                     flush=True
                 )
 
-        for score, idx, matched_name, match_type in matches:
-            row = {
-                "Input Name": input_name,
-                "Matched Name": matched_name,
-                "Match Type": f"{match_type} - Multiple Matches" if is_ambiguous else match_type,
-                "Match Score": round(score, 1),
-                "Source File": QS1_FILE,
-            }
-            for wanted, col in resolved_cols.items():
-                row[wanted] = qs1_df.loc[idx, col] if col else ""
-            output_rows.append(row)
+        score, idx, matched_name, match_type = matches[0]
+
+        row = {
+            "Membership ID": in_row["Membership ID"],
+            "Name": input_name,
+            "Email": in_row["Email"],
+            "Matched Name": matched_name,
+            "Match Type": match_type,
+            "Match Score": round(score, 1),
+            "Source File": QS1_FILE,
+        }
+
+        for wanted, col in resolved_cols.items():
+            row[wanted] = (
+                qs1_df.loc[idx, col]
+                if col
+                else ""
+            )
+
+        output_rows.append(row)
 
     print("=" * 75, flush=True)
-    print(f"Saving matches to output file...", flush=True)
-    out_df = pd.DataFrame(output_rows)
-    out_df.to_csv(OUTPUT_CSV, index=False)
 
-    exact_count = (out_df["Match Type"].str.startswith("Exact")).sum()
-    fuzzy_count = out_df["Match Type"].str.startswith("Fuzzy").sum()
-    not_found_count = (out_df["Match Type"] == "Not Found").sum()
-    ambiguous_count = out_df["Match Type"].str.contains("Multiple Matches").sum()
+    print(
+        "Saving matches to output file...",
+        flush=True
+    )
+
+    out_df = pd.DataFrame(output_rows)
+
+    out_df.to_csv(
+        OUTPUT_CSV,
+        index=False
+    )
+
+    exact_count = (
+        out_df["Match Type"]
+        .str.startswith("Exact")
+        .sum()
+    )
+
+    fuzzy_count = (
+        out_df["Match Type"]
+        .str.startswith("Fuzzy")
+        .sum()
+    )
+
+    email_count = (
+        out_df["Match Type"]
+        .str.startswith("Email")
+        .sum()
+    )
+
+    not_found_count = (
+        out_df["Match Type"] == "Not Found"
+    ).sum()
+
+    ambiguous_count = (
+        out_df["Match Type"]
+        .str.contains("Multiple Matches")
+        .sum()
+    )
 
     print("\n--- Summary ---")
     print(f"Total Input Names:  {total_names}")
     print(f"Exact Matches:      {exact_count}")
-    print(f"Fuzzy Matches:      {fuzzy_count} (including ambiguous rows: {ambiguous_count})")
+    print(f"Email Matches:      {email_count}")
+    print(
+        f"Fuzzy Matches:      {fuzzy_count} "
+        f"(including ambiguous rows: {ambiguous_count})"
+    )
     print(f"Not Found:          {not_found_count}")
-    print(f"\nDone! Output saved to: {OUTPUT_CSV}\n", flush=True)
+    print(
+        f"\nDone! Output saved to: {OUTPUT_CSV}\n",
+        flush=True
+    )
 
 
 if __name__ == "__main__":
